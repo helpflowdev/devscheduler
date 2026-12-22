@@ -184,6 +184,22 @@ _THEME_CSS = {
         "[data-testid='stHeader'] a{color:#FFFFFF!important}"
         "[data-testid='stHeader'] svg{fill:#FFFFFF!important;"
         "color:#FFFFFF!important}"
+        # Alerts (st.success/info/warning/error) keep Streamlit's light
+        # pastel fill, which the forced-white text above can't be read on.
+        # Give each a dark tint with matching light text instead.
+        + "".join(
+            f".stApp [data-testid='stAlertContainer']"
+            f":has([data-testid='stAlertContent{kind}'])"
+            f"{{background-color:{bg}!important;color:{fg}!important}}"
+            for kind, bg, fg in (
+                ("Success", "rgba(61,213,109,0.18)", "#DFFDE9"),
+                ("Info", "rgba(46,163,242,0.20)", "#E0F2FE"),
+                ("Warning", "rgba(255,200,40,0.18)", "#FFF4C2"),
+                ("Error", "rgba(255,108,108,0.20)", "#FFDEDE"),
+            )
+        )
+        + ".stApp [data-testid='stAlertContainer'] .stMarkdown,"
+        ".stApp [data-testid='stAlertContainer'] p{color:inherit!important}"
         + _COMMON_CSS
     ),
     "Light": (

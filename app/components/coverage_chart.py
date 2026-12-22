@@ -43,6 +43,13 @@ _THEMES = {
 def _day_chart(rows: list[dict], theme: dict):
     df = pd.DataFrame(rows)
     is_ot = "datum.Type == 'OT'"
+    # Colors go on each axis, not only in configure_axis: Streamlit's own
+    # chart theme follows its native (light) mode and otherwise wins,
+    # leaving dark-grey labels on the navy background.
+    ax_colors = dict(
+        labelColor=theme["fg"], gridColor=theme["grid"],
+        domainColor=theme["grid"], tickColor=theme["grid"],
+    )
     return (
         alt.Chart(df)
         .mark_bar(cornerRadius=3, height=16)
@@ -59,12 +66,13 @@ def _day_chart(rows: list[dict], theme: dict):
                 axis=alt.Axis(
                     values=list(range(0, 1441, 180)),
                     labelExpr=_AXIS_LABEL,
+                    **ax_colors,
                 ),
             ),
             x2="end:Q",
             y=alt.Y(
                 "Person:N", title=None,
-                axis=alt.Axis(labelLimit=140),
+                axis=alt.Axis(labelLimit=140, **ax_colors),
                 sort=alt.EncodingSortField(
                     field="start", op="min", order="ascending"),
             ),
